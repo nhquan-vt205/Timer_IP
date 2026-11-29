@@ -159,3 +159,40 @@ help:
 	@echo "**                  (exclude.do is applied to IP.ucdb by merge_cov)"
 	@echo "****************************************"
 	@echo ""
+
+#==============================
+# Minimal UVM testbench (tb/uvm_*.sv, file list uvm.f, library uvm_work)
+# Spec: doc/uvm/timer_uvm_spec.md section 12
+#   make uvm       TEST=<test> SEED=<n>   build + run -> log/uvm_<test>_<seed>.log
+#   make uvm_wave                         open uvm.wlf of the last run
+#   make uvm_clean                        remove uvm_work, uvm.wlf
+#==============================
+TEST         ?= timer_smoke_test
+SEED         ?= 1
+UVM_VERB     ?= UVM_MEDIUM
+QUESTA_HOME  ?= $(abspath $(dir $(shell which vsim))..)
+UVM_HOME     ?= $(QUESTA_HOME)/verilog_src/uvm-1.2
+UVM_LIB      ?= $(QUESTA_HOME)/uvm-1.2
+# The gcc shipped with Questa 2021.2 cannot link against the system glibc
+DPI_CPP      ?= /usr/bin/gcc
+UVM_LOG       = log/uvm_$(TEST)_$(SEED).log
+
+.PHONY: uvm uvm_build uvm_run uvm_wave uvm_clean
+
+uvm: uvm_build uvm_run
+
+uvm_build:
+	mkdir -p log
+	rm -rf uvm_work
+	vlib uvm_work
+	vlog -work uvm_work -L $(UVM_LIB) +incdir+$(UVM_HOME)/src -f uvm.f > log/uvm_compile.log 2>&1; s=$$?; \
+	  cat log/uvm_compile.log; $(call SHOW_ERRORS,log/uvm_compile.log); exit $$s
+uvm_run:
+	mkdir -p log
+	vsim -c uvm_work.tb_uvm_top -L $(UVM_LIB) -dpicpppath $(DPI_CPP) -sv_seed $(SEED) \
+	  +UVM_TESTNAME=$(TEST) +UVM_VERBOSITY=$(UVM_VERB) -voptargs=+acc -wlf uvm.wlf -l $(UVM_LOG) \
+	  -do "log -r /*; run -all; quit -f"; s=$$?; $(call SHOW_ERRORS,$(UVM_LOG)); exit $$s
+uvm_wave:
+	vsim -i -view uvm.wlf -do "add wave vsim:/tb_uvm_top/vif/*; radix -hex" &
+uvm_clean:
+	rm -rf uvm_work uvm.wlf
