@@ -83,9 +83,9 @@ _VI:_ Địa chỉ không liệt kê đọc ra 0 và bỏ qua lệnh ghi. Lệnh
 | `doc/diagram/<m>/` | Gate-level / block diagrams (SVG) |
 | `doc/vplan/` | Verification plans, one per module |
 | `rtl/` | RTL: `timer_top.v`, `apb_slave.v`, `register.v`, `cnt_ctrl.v`, `counter.v`, `interrupt.v` |
-| `tb/` | Testbenches: `tb_<m>.v`; `timer_top` uses components `tb_timer_top_{clk_rst,drv,mon,model,chk,log}.v` |
+| `tb/` | Testbenches: `tb_<m>.v`; `timer_top` uses components `tb_timer_top_{clk_rst,drv,mon,model,chk,log}.v`; UVM testbench `uvm_*.sv` |
 | `tc/` | Test cases `TC_<MODULE>_<NNN>.v`, one per top-level vplan item |
-| `sim/` | QuestaSim environment: `Makefile`, `rtl.f`, `tb.f`, `pat.list`, `run.csh`, `report.csh` |
+| `sim/` | QuestaSim environment: `Makefile`, `rtl.f`, `tb.f`, `uvm.f`, `pat.list`, `run.csh`, `report.csh` |
 
 ## Simulation / Mô phỏng
 
@@ -123,15 +123,86 @@ All 55 tests pass. Expected values come from a golden model in the testbench, bu
 
 _VI:_ Cả 55 test đều PASS. Giá trị kỳ vọng do golden model trong testbench tính, xây dựng từ spec.
 
+## UVM verification / Kiểm thử UVM
+
+A minimal UVM 1.2 testbench for `timer_top` (`tb/uvm_*.sv`). It reuses the golden model of the Verilog testbench (`tb_timer_top_model.v`), so both testbenches check against the same reference.
+
+_VI:_ Testbench UVM 1.2 tối giản cho `timer_top` (`tb/uvm_*.sv`). Nó dùng lại golden model của testbench Verilog (`tb_timer_top_model.v`), nên cả hai testbench kiểm tra với cùng một chuẩn.
+
+```
+tb_uvm_top
+├── timer_if          (APB pins + exp_* pins of the model, clocking blocks drv_cb / mon_cb)
+├── timer_top         (DUT)
+├── tb_timer_top_model (golden model, same inputs as the DUT)
+└── uvm_test_top      timer_<name>_test
+    └── env           timer_env
+        ├── agent     apb_agent
+        │   ├── sqr   apb_sequencer
+        │   ├── drv   apb_driver
+        │   └── mon   apb_monitor ──ap──┐
+        └── sb        timer_scoreboard ◄┘
+```
+
+| Class | File | Role |
+| --- | --- | --- |
+| `apb_item` | `uvm_apb_item.sv` | One APB read, write or idle; carries DUT response and model values |
+| `timer_base_seq` | `uvm_timer_seq.sv` | Helpers `wr(addr, data, strb)`, `rd(addr)`, `idle(n)` |
+| `apb_driver` | `uvm_apb_driver.sv` | Releases reset, drives APB transfers through `drv_cb` |
+| `apb_monitor` | `uvm_apb_monitor.sv` | Captures each completed transfer with `prdata`/`pslverr` and `exp_*`, writes it to `ap` |
+| `timer_scoreboard` | `uvm_timer_scoreboard.sv` | Compares `prdata` and `pslverr` with the model (`===`); fails a test that checked nothing |
+| `apb_agent`, `timer_env` | `uvm_apb_agent.sv`, `uvm_timer_env.sv` | Build and connect the components |
+| `timer_base_test` + 3 tests | `uvm_timer_test.sv` | Build the env, run one sequence under an objection, print PASS/FAIL |
+| `timer_report_server` | `uvm_timer_report_server.sv` | Fixed-width log columns: severity, time (ns), component, ID, message |
+
+Expected values come only from the golden model. The monitor reads the actual DUT pins and the model's `exp_*` pins on the same clock edge, and the scoreboard compares the two.
+
+_VI:_ Giá trị kỳ vọng chỉ đến từ golden model. Monitor đọc chân thật của DUT và chân `exp_*` của model ở cùng một cạnh clock, scoreboard so sánh hai giá trị đó.
+
+| Test | Stimulus | Transfers | Checks | Result |
+| --- | --- | --- | --- | --- |
+| `timer_smoke_test` | Read the 8 registers and one reserved address | 9 | 18 | PASS |
+| `timer_reg_rw_test` | Write/read, byte strobe, illegal `TCR.DIV_VAL` (`pslverr`), reserved RAZ/WI | 26 | 52 | PASS |
+| `timer_cnt_test` | Counting, compare match, `TISR` W1C clear, counter clear on `TIM_EN` 1 → 0 | 13 | 26 | PASS |
+| `timer_base_test` | No sequence | 0 | 0 | FAIL (`SB_EMPTY`, by design) |
+
+The testbench was also checked against a mutant RTL in which the `TISR` W1C clear is removed: `timer_cnt_test` reports `SB_MISMATCH` at 1430 ns and fails.
+
+_VI:_ Testbench cũng đã được thử với một bản RTL mutant bỏ lệnh xóa W1C của `TISR`: `timer_cnt_test` báo `SB_MISMATCH` tại 1430 ns và FAIL.
+
+```sh
+cd sim
+make uvm TEST=timer_cnt_test                     # build + run, log in sim/log/uvm_<test>_<seed>.log
+make uvm TEST=timer_cnt_test UVM_VERB=UVM_HIGH   # also print every driven transfer and every PASS check
+make uvm_wave                                    # open the waveform of the last run
+make uvm_clean                                   # remove uvm_work and uvm.wlf
+```
+
+Log excerpt (`UVM_VERB=UVM_HIGH`):
+
+_VI:_ Trích log (`UVM_VERB=UVM_HIGH`):
+
+```
+UVM_INFO      1270 ns | uvm_test_top.env.agent.mon | MON         | READ  addr=0x018 | prdata=0x00000001 pslverr=0 | exp_prdata=0x00000001 exp_pslverr=0
+UVM_INFO      1270 ns | uvm_test_top.env.sb        | SB          | pslverr PASS | READ  addr=0x018 | prdata=0x00000001 pslverr=0 | exp_prdata=0x00000001 exp_pslverr=0
+UVM_INFO      1270 ns | uvm_test_top.env.sb        | SB          | prdata  PASS | READ  addr=0x018 | prdata=0x00000001 pslverr=0 | exp_prdata=0x00000001 exp_pslverr=0
+...
+UVM_INFO      1790 ns | uvm_test_top.env.sb        | SB          | checks=26 pass=26 fail=0
+UVM_INFO      1790 ns | uvm_test_top               | TEST        | ** TEST PASSED **
+```
+
+Tested on QuestaSim 2021.2 with its bundled UVM 1.2. `DPI_CPP` (default `/usr/bin/gcc`) selects the compiler for the UVM DPI library.
+
+_VI:_ Đã chạy trên QuestaSim 2021.2 với UVM 1.2 đi kèm. `DPI_CPP` (mặc định `/usr/bin/gcc`) chọn compiler cho thư viện DPI của UVM.
+
 ## Open items / Vấn đề còn mở
 
 - **OPEN-001**: `dbg_mode` is assumed to be synchronous to `sys_clk`, so no synchronizer is added.
-- **OPEN-002**: TDR0/TDR1 writes while TIM_EN = 1 are ignored without an error response. This has to be confirmed with the instructor.
+- **OPEN-002**: TDR0/TDR1 writes while TIM_EN = 1 are ignored without an error response.
 
 _VI:_
 
 - **OPEN-001**: giả định `dbg_mode` đồng bộ với `sys_clk`, nên không thêm bộ đồng bộ.
-- **OPEN-002**: lệnh ghi TDR0/TDR1 khi TIM_EN = 1 bị bỏ qua, không trả error response. Cần xác nhận lại với giảng viên.
+- **OPEN-002**: lệnh ghi TDR0/TDR1 khi TIM_EN = 1 bị bỏ qua, không trả error response.
 
 ## Design flow / Quy trình thiết kế
 
