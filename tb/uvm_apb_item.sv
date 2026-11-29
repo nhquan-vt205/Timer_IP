@@ -24,9 +24,9 @@ class apb_item extends uvm_sequence_item;
   logic             exp_pslverr;
 
   // 6.2 Constraints
-  // TODO(6.2): constraint c_read_zero { ... }
-  // TODO(6.2): constraint c_aligned   { ... }
-  // TODO(6.2): constraint c_cycles    { ... }
+  constraint c_read_zero { (op != APB_WRITE) -> (wdata == 0 && strb == 0); }
+  constraint c_aligned   { soft addr[1:0] == 2'b00; } 
+  constraint c_cycles    { soft cycles inside {[1:8]}; }
 
   function new(string name = "apb_item");
     super.new(name);
@@ -34,8 +34,11 @@ class apb_item extends uvm_sequence_item;
 
   // 6.3 One line per item (format in the table of 6.3)
   virtual function string convert2string();
-    // TODO(6.3)
-    return "";
+    case (op) 
+      APB_READ:  return $sformatf("READ  addr=0x%03h | prdata=0x%08h pslverr=%b | exp_prdata=0x%08h exp_pslverr=%b", addr, prdata, pslverr, exp_prdata, exp_pslverr);
+      APB_WRITE: return $sformatf("WRITE addr=0x%03h wdata=0x%08h strb=%04b | prdata=0x%08h pslverr=%b | exp_prdata=0x%08h exp_pslverr=%b", addr, wdata, strb, prdata, pslverr, exp_prdata, exp_pslverr);
+      default:   return $sformatf("IDLE  cycles=%0d", cycles);
+    endcase
   endfunction
 
 endclass

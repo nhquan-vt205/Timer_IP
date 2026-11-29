@@ -22,11 +22,11 @@ class timer_base_test extends uvm_test;
 
   virtual function void build_phase(uvm_phase phase);
     super.build_phase(phase);
-    // TODO(11.1): env = timer_env::type_id::create("env", this);
+    env = timer_env::type_id::create("env", this);
   endfunction
 
   virtual function void end_of_elaboration_phase(uvm_phase phase);
-    // TODO(11.1): uvm_top.print_topology();
+    uvm_top.print_topology();
   endfunction
 
   // Sequence run by this test; each concrete test overrides it
@@ -35,12 +35,18 @@ class timer_base_test extends uvm_test;
   endfunction
 
   virtual task run_phase(uvm_phase phase);
-    // TODO(11.1): seq = create_seq(); raise objection; seq.start(env.agent.sqr);
-    //             #100ns; drop objection
+    timer_base_seq seq = create_seq();
+    phase.raise_objection(this);
+    seq.start(env.agent.sqr);
+    #100ns;                              // drain: let the last transfer finish
+    phase.drop_objection(this);
   endtask
 
   virtual function void report_phase(uvm_phase phase);
-    // TODO(11.1): UVM_ERROR + UVM_FATAL count -> "** TEST PASSED **" / "** TEST FAILED ** errors=<n>"
+    uvm_report_server srv = uvm_report_server::get_server();
+    int unsigned n = srv.get_severity_count(UVM_ERROR) + srv.get_severity_count(UVM_FATAL);
+    if (n == 0) `uvm_info("TEST", "** TEST PASSED **", UVM_NONE)
+    else        `uvm_info("TEST", $sformatf("** TEST FAILED ** errors=%0d", n), UVM_NONE)
   endfunction
 
 endclass
@@ -57,8 +63,7 @@ class timer_smoke_test extends timer_base_test;
   endfunction
 
   virtual function timer_base_seq create_seq();
-    // TODO(11.2): return timer_smoke_seq::type_id::create("seq");
-    return super.create_seq();
+    return timer_smoke_seq::type_id::create("seq");
   endfunction
 
 endclass
@@ -72,8 +77,7 @@ class timer_reg_rw_test extends timer_base_test;
   endfunction
 
   virtual function timer_base_seq create_seq();
-    // TODO(11.2): return timer_reg_rw_seq::type_id::create("seq");
-    return super.create_seq();
+    return timer_reg_rw_seq::type_id::create("seq");
   endfunction
 
 endclass
@@ -87,8 +91,7 @@ class timer_cnt_test extends timer_base_test;
   endfunction
 
   virtual function timer_base_seq create_seq();
-    // TODO(11.2): return timer_cnt_seq::type_id::create("seq");
-    return super.create_seq();
+    return timer_cnt_seq::type_id::create("seq");
   endfunction
 
 endclass

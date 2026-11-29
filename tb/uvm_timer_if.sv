@@ -36,16 +36,37 @@ interface timer_if (input logic sys_clk);
   // --------------------------------------------------------------------------
   // 4.2 Clocking blocks
   // --------------------------------------------------------------------------
-  // TODO(4.2): clocking drv_cb @(posedge sys_clk);
-  //              default input #1step output #1ns;
-  //              output sys_rst_n, tim_psel, tim_penable, tim_pwrite,
-  //                     tim_paddr, tim_pwdata, tim_pstrb, dbg_mode;
-  //              input  tim_pready;
-  //            endclocking
-
-  // TODO(4.2): clocking mon_cb @(posedge sys_clk);
-  //              default input #1step;
-  //              input every signal above except sys_clk;
-  //            endclocking
+  clocking drv_cb @(posedge sys_clk);
+    default input #1step output #1ns;
+      output sys_rst_n,
+             tim_psel,
+             tim_penable,
+             tim_pwrite,
+             tim_paddr,
+             tim_pwdata,
+             tim_pstrb,
+             dbg_mode;
+      input  tim_pready;
+  endclocking
+  
+  clocking mon_cb @(posedge sys_clk);
+    default input #1step;
+    input sys_rst_n,
+          tim_psel,
+          tim_penable,
+          tim_pwrite,
+          tim_paddr,
+          tim_pwdata,
+          tim_pstrb,
+          dbg_mode,
+          tim_prdata,
+          tim_pready,
+          tim_pslverr,
+          tim_int,
+          exp_prdata,
+          exp_pready,
+          exp_pslverr,
+          exp_tim_int;
+  endclocking
 
 endinterface

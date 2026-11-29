@@ -23,13 +23,45 @@ module tb_uvm_top;
   timer_if vif (.sys_clk(sys_clk));
 
   // DUT - every port to the vif signal of the same name
-  // TODO(12.1): timer_top u_dut (.sys_clk(sys_clk), .sys_rst_n(vif.sys_rst_n), ...);
+    timer_top u_dut (
+    .sys_clk     (sys_clk),
+    .sys_rst_n   (vif.sys_rst_n),
+    .tim_psel    (vif.tim_psel),
+    .tim_pwrite  (vif.tim_pwrite),
+    .tim_penable (vif.tim_penable),
+    .tim_paddr   (vif.tim_paddr),
+    .tim_pwdata  (vif.tim_pwdata),
+    .tim_pstrb   (vif.tim_pstrb),
+    .tim_prdata  (vif.tim_prdata),
+    .tim_pready  (vif.tim_pready),
+    .tim_pslverr (vif.tim_pslverr),
+    .tim_int     (vif.tim_int),
+    .dbg_mode    (vif.dbg_mode)
+  );
 
   // Golden model - inputs = vif pins, outputs -> vif.exp_*
-  // TODO(12.1): tb_timer_top_model u_model (.clk_i(sys_clk), .rst_n_i(vif.sys_rst_n), ...);
+  tb_timer_top_model u_model (
+    .clk_i         (sys_clk),
+    .rst_n_i       (vif.sys_rst_n),
+    .s_psel_i      (vif.tim_psel),
+    .s_penable_i   (vif.tim_penable),
+    .s_pwrite_i    (vif.tim_pwrite),
+    .s_paddr_i     (vif.tim_paddr),
+    .s_pwdata_i    (vif.tim_pwdata),
+    .s_pstrb_i     (vif.tim_pstrb),
+    .s_dbg_mode_i  (vif.dbg_mode),
+    .exp_prdata_o  (vif.exp_prdata),
+    .exp_pready_o  (vif.exp_pready),
+    .exp_pslverr_o (vif.exp_pslverr),
+    .exp_tim_int_o (vif.exp_tim_int)
+  );
 
   // UVM start: vif visible to every component below the test
+  timer_report_server rs;
+
   initial begin
+    rs = new();
+    uvm_report_server::set_server(rs);   // aligned log columns
     uvm_config_db #(virtual timer_if)::set(null, "uvm_test_top.*", "vif", vif);
     run_test();
   end

@@ -31,6 +31,7 @@ package timer_uvm_pkg;
   } apb_op_e;
 
   // Classes, in dependency order
+  `include "uvm_timer_report_server.sv"
   `include "uvm_apb_item.sv"
   typedef uvm_sequencer #(apb_item) apb_sequencer;
   `include "uvm_apb_driver.sv"

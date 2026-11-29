@@ -17,12 +17,13 @@ class timer_env extends uvm_env;
 
   virtual function void build_phase(uvm_phase phase);
     super.build_phase(phase);
-    // TODO(9): create agent and sb with the factory
+    agent = apb_agent::type_id::create("agent", this);
+    sb    = timer_scoreboard::type_id::create("sb", this);
   endfunction
 
   virtual function void connect_phase(uvm_phase phase);
     super.connect_phase(phase);
-    // TODO(9): agent.ap.connect(sb.analysis_export);
+    agent.ap.connect(sb.analysis_export);
   endfunction
 
 endclass
