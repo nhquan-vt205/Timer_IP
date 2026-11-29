@@ -43,8 +43,6 @@
 !/sim/*.tcl
 !/sim/exclude.do
 !/sim/script/
-/sim/script/*
-!/sim/script/.gitkeep
 
 # 4. doc/: source spec (.pdf, .md), diagram SVGs, vplan Markdown only
 /doc/*
