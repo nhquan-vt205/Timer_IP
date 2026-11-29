@@ -70,3 +70,20 @@ __pycache__/
 *~
 *.swp
 .DS_Store
+
+# 9. doc/: only the source spec PDF, diagram SVGs and vplan Markdown/SVG are
+#    committed; every other doc file stays local
+/doc/*
+!/doc/spec/
+!/doc/diagram/
+!/doc/vplan/
+/doc/spec/*
+!/doc/spec/source/
+/doc/spec/source/*
+!/doc/spec/source/Timer_Design_Specification_Advanced.pdf
+/doc/diagram/**
+!/doc/diagram/**/
+!/doc/diagram/**/*.svg
+/doc/vplan/*
+!/doc/vplan/*.md
+!/doc/vplan/*.svg
