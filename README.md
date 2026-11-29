@@ -206,6 +206,6 @@ _VI:_
 
 ## Design flow / Quy trình thiết kế
 
-The project follows a 5-stage RTL flow: S1 spec → S2 diagram → S3 RTL → S4 vplan → S5 testbench. Each stage is a Claude Code skill (`/rtl-s1-spec` … `/rtl-s5-tb`). Each sub-module is developed on its own branch and merged into `main`. Flow and rules are described in [CLAUDE.md](CLAUDE.md).
+The project follows a 5-stage RTL flow: S1 spec → S2 diagram → S3 RTL → S4 vplan → S5 testbench. Each stage is a Claude Code skill (`/rtl-s1-spec` … `/rtl-s5-tb`). Each sub-module is developed on its own branch and merged into `main`.
 
-_VI:_ Project theo flow RTL 5 stage: S1 spec → S2 diagram → S3 RTL → S4 vplan → S5 testbench. Mỗi stage là một skill của Claude Code (`/rtl-s1-spec` … `/rtl-s5-tb`). Mỗi module con được phát triển trên nhánh riêng rồi merge vào `main`. Flow và quy tắc mô tả trong [CLAUDE.md](CLAUDE.md).
+_VI:_ Project theo flow RTL 5 stage: S1 spec → S2 diagram → S3 RTL → S4 vplan → S5 testbench. Mỗi stage là một skill của Claude Code (`/rtl-s1-spec` … `/rtl-s5-tb`). Mỗi module con được phát triển trên nhánh riêng rồi merge vào `main`.

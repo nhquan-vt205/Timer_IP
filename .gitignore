@@ -1,7 +1,7 @@
 # ============================================================================
-# Allow-list: only HDL sources, simulation scripts, docs, AI skills, the AI
-# instruction files (CLAUDE.md, AGENTS.md) and README
-# are committed. Everything else is ignored.
+# Allow-list: only HDL sources (rtl/, tb/, tc/), hand-written simulation
+# scripts (sim/), the source specification (PDF/Markdown), diagram SVGs,
+# vplan Markdown and README are committed. Everything else is ignored.
 # ============================================================================
 
 # 1. Project root: ignore everything ...
@@ -9,17 +9,12 @@
 
 # ... except these
 !/.gitignore
-!/CLAUDE.md
-!/AGENTS.md
-!/README*
-!/init_project
+!/README.md
 !/rtl/
 !/tb/
 !/tc/
 !/sim/
 !/doc/
-!/.claude/
-!/.agents/
 
 # 2. rtl/, tb/, tc/: HDL source code only
 /rtl/*
@@ -46,33 +41,12 @@
 !/sim/pat.list
 !/sim/*.csh
 !/sim/*.tcl
-!/sim/script/
 !/sim/exclude.do
+!/sim/script/
+/sim/script/*
+!/sim/script/.gitkeep
 
-# 4. doc/: generated reports
-/doc/report/
-
-# 5. memory_bank/: project-local session memory, never committed (not allow-listed)
-
-# 6. AI folders: skills only
-/.claude/*
-!/.claude/skills/
-/.agents/*
-!/.agents/skills/
-
-# 7. Empty-folder placeholders
-!.gitkeep
-
-# 8. Anywhere: tool / editor leftovers
-node_modules/
-__pycache__/
-*.pyc
-*~
-*.swp
-.DS_Store
-
-# 9. doc/: only the source spec PDF, diagram SVGs and vplan Markdown/SVG are
-#    committed; every other doc file stays local
+# 4. doc/: source spec (.pdf, .md), diagram SVGs, vplan Markdown only
 /doc/*
 !/doc/spec/
 !/doc/diagram/
@@ -80,10 +54,20 @@ __pycache__/
 /doc/spec/*
 !/doc/spec/source/
 /doc/spec/source/*
-!/doc/spec/source/Timer_Design_Specification_Advanced.pdf
+!/doc/spec/source/*.pdf
+!/doc/spec/source/*.md
+/doc/spec/source/Final_Project_only.pdf
+/doc/spec/source/spec_change_notes.md
 /doc/diagram/**
 !/doc/diagram/**/
 !/doc/diagram/**/*.svg
 /doc/vplan/*
 !/doc/vplan/*.md
-!/doc/vplan/*.svg
+
+# 5. Anywhere: tool / editor leftovers
+node_modules/
+__pycache__/
+*.pyc
+*~
+*.swp
+.DS_Store
