@@ -71,15 +71,15 @@ _VI:_ `timer_top` chỉ instance và nối dây năm module con; không có glue
 | 0x18 | TISR | 0x0000_0000 | `INT_ST` [0], write 1 to clear |
 | 0x1C | THCSR | 0x0000_0000 | `HALT_REQ` [0], `HALT_ACK` [1] (RO) |
 
-Unlisted addresses read 0 and ignore writes. A write to TCR returns `tim_pslverr` = 1, and changes nothing, if it sets DIV_VAL > 8 or changes DIV_VAL/DIV_EN while TIM_EN = 1. Writes to TDR0/TDR1 while TIM_EN = 1 are ignored without an error (OPEN-002). The full map is in [register_map.md](doc/spec/register_file/register_map.md).
+Unlisted addresses read 0 and ignore writes. A write to TCR returns `tim_pslverr` = 1, and changes nothing, if it sets DIV_VAL > 8 or changes DIV_VAL/DIV_EN while TIM_EN = 1. Writes to TDR0/TDR1 while TIM_EN = 1 are ignored without an error (OPEN-002). The source specification is [Timer_Design_Specification_Advanced.pdf](doc/spec/source/Timer_Design_Specification_Advanced.pdf).
 
-_VI:_ Địa chỉ không liệt kê đọc ra 0 và bỏ qua lệnh ghi. Lệnh ghi TCR trả `tim_pslverr` = 1 và không thay đổi gì nếu đặt DIV_VAL > 8 hoặc thay đổi DIV_VAL/DIV_EN khi TIM_EN = 1. Lệnh ghi TDR0/TDR1 khi TIM_EN = 1 bị bỏ qua, không báo lỗi (OPEN-002). Bảng đầy đủ ở [register_map.md](doc/spec/register_file/register_map.md).
+_VI:_ Địa chỉ không liệt kê đọc ra 0 và bỏ qua lệnh ghi. Lệnh ghi TCR trả `tim_pslverr` = 1 và không thay đổi gì nếu đặt DIV_VAL > 8 hoặc thay đổi DIV_VAL/DIV_EN khi TIM_EN = 1. Lệnh ghi TDR0/TDR1 khi TIM_EN = 1 bị bỏ qua, không báo lỗi (OPEN-002). Spec gốc ở [Timer_Design_Specification_Advanced.pdf](doc/spec/source/Timer_Design_Specification_Advanced.pdf).
 
 ## Repository layout / Cấu trúc thư mục
 
 | Path | Contents |
 | --- | --- |
-| `doc/spec/` | Specs: [spec_status.md](doc/spec/spec_status.md) (module hierarchy, open items), `architecture/<m>_spec.md`, `register_file/register_map.md`, `source/` (input documents) |
+| `doc/spec/source/` | Source specification (PDF) |
 | `doc/diagram/<m>/` | Gate-level / block diagrams (SVG) |
 | `doc/vplan/` | Verification plans, one per module |
 | `rtl/` | RTL: `timer_top.v`, `apb_slave.v`, `register.v`, `cnt_ctrl.v`, `counter.v`, `interrupt.v` |
